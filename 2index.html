@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Step Form</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.3);
+            height: 8px;
+            border-radius: 4px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: white;
+            height: 100%;
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .step-dot {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .step-dot.active {
+            background: white;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .step-dot.completed {
+            background: white;
+            color: #10b981;
+        }
+
+        .form-content {
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        input.error, select.error, textarea.error {
+            border-color: #ef4444;
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-next, .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-next:hover, .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-prev {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .btn-prev:hover {
+            background: #d1d5db;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .review-section {
+            background: #f9fafb;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .review-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .review-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .review-item:last-child {
+            border-bottom: none;
+        }
+
+        .review-label {
+            font-weight: 600;
+            color: #6b7280;
+        }
+
+        .review-value {
+            color: #111827;
+        }
+
+        .success-message {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: #10b981;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 40px;
+        }
+
+        .success-message h2 {
+            color: #10b981;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 640px) {
+            .form-content {
+                padding: 30px 20px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .button-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        function MultiStepForm() {
+            const [currentStep, setCurrentStep] = useState(1);
+            const [formData, setFormData] = useState({
+                // Step 1: Personal Information
+                firstName: '',
+                lastName: '',
+                email: '',
+                phone: '',
+                
+                // Step 2: Address Information
+                street: '',
+                city: '',
+                state: '',
+                zipCode: '',
+                country: '',
+                
+                // Step 3: Additional Information
+                occupation: '',
+                company: '',
+                interests: '',
+                comments: ''
+            });
+
+            const [errors, setErrors] = useState({});
+            const [submitted, setSubmitted] = useState(false);
+
+            const totalSteps = 4; // Including review step
+
+            const validateStep = (step) => {
+                const newErrors = {};
+
+                if (step === 1) {
+                    if (!formData.firstName.trim()) {
+                        newErrors.firstName = 'First name is required';
+                    }
+                    if (!formData.lastName.trim()) {
+                        newErrors.lastName = 'Last name is required';
+                    }
+                    if (!formData.email.trim()) {
+                        newErrors.email = 'Email is required';
+                    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+                        newErrors.email = 'Email is invalid';
+                    }
+                    if (!formData.phone.trim()) {
+                        newErrors.phone = 'Phone number is required';
+                    } else if (!/^\+?[\d\s-()]+$/.test(formData.phone)) {
+                        newErrors.phone = 'Phone number is invalid';
+                    }
+                }
+
+                if (step === 2) {
+                    if (!formData.street.trim()) {
+                        newErrors.street = 'Street address is required';
+                    }
+                    if (!formData.city.trim()) {
+                        newErrors.city = 'City is required';
+                    }
+                    if (!formData.state.trim()) {
+                        newErrors.state = 'State is required';
+                    }
+                    if (!formData.zipCode.trim()) {
+                        newErrors.zipCode = 'ZIP code is required';
+                    }
+                    if (!formData.country) {
+                        newErrors.country = 'Country is required';
+                    }
+                }
+
+                if (step === 3) {
+                    if (!formData.occupation.trim()) {
+                        newErrors.occupation = 'Occupation is required';
+                    }
+                }
+
+                setErrors(newErrors);
+                return Object.keys(newErrors).length === 0;
+            };
+
+            const handleChange = (e) => {
+                const { name, value } = e.target;
+                setFormData({
+                    ...formData,
+                    [name]: value
+                });
+                // Clear error when user starts typing
+                if (errors[name]) {
+                    setErrors({
+                        ...errors,
+                        [name]: ''
+                    });
+                }
+            };
+
+            const handleNext = () => {
+                if (validateStep(currentStep)) {
+                    setCurrentStep(currentStep + 1);
+                }
+            };
+
+            const handlePrev = () => {
+                setCurrentStep(currentStep - 1);
+            };
+
+            const handleSubmit = () => {
+                setSubmitted(true);
+            };
+
+            const resetForm = () => {
+                setFormData({
+                    firstName: '',
+                    lastName: '',
+                    email: '',
+                    phone: '',
+                    street: '',
+                    city: '',
+                    state: '',
+                    zipCode: '',
+                    country: '',
+                    occupation: '',
+                    company: '',
+                    interests: '',
+                    comments: ''
+                });
+                setCurrentStep(1);
+                setSubmitted(false);
+                setErrors({});
+            };
+
+            const progressPercentage = (currentStep / totalSteps) * 100;
+
+            if (submitted) {
+                return (
+                    <div className="container">
+                        <div className="header">
+                            <h1>Form Submitted!</h1>
+                        </div>
+                        <div className="success-message">
+                            <div className="success-icon">✓</div>
+                            <h2>Thank you for your submission!</h2>
+                            <p style={{ color: '#6b7280', marginBottom: '30px' }}>
+                                Your information has been successfully received.
+                            </p>
+                            <button className="btn-next" onClick={resetForm}>
+                                Submit Another Form
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="container">
+                    <div className="header">
+                        <h1>Registration Form</h1>
+                        <p>Step {currentStep} of {totalSteps}</p>
+                        <div className="progress-bar">
+                            <div className="progress-fill" style={{ width: `${progressPercentage}%` }}></div>
+                        </div>
+                        <div className="step-indicator">
+                            {[1, 2, 3, 4].map((step) => (
+                                <div
+                                    key={step}
+                                    className={`step-dot ${currentStep === step ? 'active' : ''} ${currentStep > step ? 'completed' : ''}`}
+                                >
+                                    {currentStep > step ? '✓' : step}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="form-content">
+                        {/* Step 1: Personal Information */}
+                        {currentStep === 1 && (
+                            <div>
+                                <h2 style={{ marginBottom: '25px', color: '#111827' }}>Personal Information</h2>
+                                
+                                <div className="form-group">
+                                    <label>First Name *</label>
+                                    <input
+                                        type="text"
+                                        name="firstName"
+                                        value={formData.firstName}
+                                        onChange={handleChange}
+                                        className={errors.firstName ? 'error' : ''}
+                                        placeholder="Enter your first name"
+                                    />
+                                    {errors.firstName && <div className="error-message">{errors.firstName}</div>}
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Last Name *</label>
+                                    <input
+                                        type="text"
+                                        name="lastName"
+                                        value={formData.lastName}
+                                        onChange={handleChange}
+                                        className={errors.lastName ? 'error' : ''}
+                                        placeholder="Enter your last name"
+                                    />
+                                    {errors.lastName && <div className="error-message">{errors.lastName}</div>}
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Email Address *</label>
+                                    <input
+                                        type="email"
+                                        name="email"
+                                        value={formData.email}
+                                        onChange={handleChange}
+                                        className={errors.email ? 'error' : ''}
+                                        placeholder="your.email@example.com"
+                                    />
+                                    {errors.email && <div className="error-message">{errors.email}</div>}
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Phone Number *</label>
+                                    <input
+                                        type="tel"
+                                        name="phone"
+                                        value={formData.phone}
+                                        onChange={handleChange}
+                                        className={errors.phone ? 'error' : ''}
+                                        placeholder="+1 (555) 123-4567"
+                                    />
+                                    {errors.phone && <div className="error-message">{errors.phone}</div>}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Step 2: Address Information */}
+                        {currentStep === 2 && (
+                            <div>
+                                <h2 style={{ marginBottom: '25px', color: '#111827' }}>Address Information</h2>
+                                
+                                <div className="form-group">
+                                    <label>Street Address *</label>
+                                    <input
+                                        type="text"
+                                        name="street"
+                                        value={formData.street}
+                                        onChange={handleChange}
+                                        className={errors.street ? 'error' : ''}
+                                        placeholder="123 Main Street"
+                                    />
+                                    {errors.street && <div className="error-message">{errors.street}</div>}
+                                </div>
+
+                                <div className="form-group">
+                                    <label>City *</label>
+                                    <input
+                                        type="text"
+                                        name="city"
+                                        value={formData.city}
+                                        onChange={handleChange}
+                                        className={errors.city ? 'error' : ''}
+                                        placeholder="New York"
+                                    />
+                                    {errors.city && <div className="error-message">{errors.city}</div>}
+                                </div>
+
+                                <div className="form-group">
+                                    <label>State/Province *</label>
+                                    <input
+                                        type="text"
+                                        name="state"
+                                        value={formData.state}
+                                        onChange={handleChange}
+                                        className={errors.state ? 'error' : ''}
+                                        placeholder="NY"
+                                    />
+                                    {errors.state && <div className="error-message">{errors.state}</div>}
+                                </div>
+
+                                <div className="form-group">
+                                    <label>ZIP/Postal Code *</label>
+                                    <input
+                                        type="text"
+                                        name="zipCode"
+                                        value={formData.zipCode}
+                                        onChange={handleChange}
+                                        className={errors.zipCode ? 'error' : ''}
+                                        placeholder="10001"
+                                    />
+                                    {errors.zipCode && <div className="error-message">{errors.zipCode}</div>}
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Country *</label>
+                                    <select
+                                        name="country"
+                                        value={formData.country}
+                                        onChange={handleChange}
+                                        className={errors.country ? 'error' : ''}
+                                    >
+                                        <option value="">Select a country</option>
+                                        <option value="USA">United States</option>
+                                        <option value="Canada">Canada</option>
+                                        <option value="UK">United Kingdom</option>
+                                        <option value="Australia">Australia</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                    {errors.country && <div className="error-message">{errors.country}</div>}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Step 3: Additional Information */}
+                        {currentStep === 3 && (
+                            <div>
+                                <h2 style={{ marginBottom: '25px', color: '#111827' }}>Additional Information</h2>
+                                
+                                <div className="form-group">
+                                    <label>Occupation *</label>
+                                    <input
+                                        type="text"
+                                        name="occupation"
+                                        value={formData.occupation}
+                                        onChange={handleChange}
+                                        className={errors.occupation ? 'error' : ''}
+                                        placeholder="Software Developer"
+                                    />
+                                    {errors.occupation && <div className="error-message">{errors.occupation}</div>}
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Company (Optional)</label>
+                                    <input
+                                        type="text"
+                                        name="company"
+                                        value={formData.company}
+                                        onChange={handleChange}
+                                        placeholder="Company name"
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Interests (Optional)</label>
+                                    <input
+                                        type="text"
+                                        name="interests"
+                                        value={formData.interests}
+                                        onChange={handleChange}
+                                        placeholder="E.g., Technology, Sports, Music"
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Additional Comments (Optional)</label>
+                                    <textarea
+                                        name="comments"
+                                        value={formData.comments}
+                                        onChange={handleChange}
+                                        rows="4"
+                                        placeholder="Any additional information you'd like to share..."
+                                    />
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Step 4: Review */}
+                        {currentStep === 4 && (
+                            <div>
+                                <h2 style={{ marginBottom: '25px', color: '#111827' }}>Review Your Information</h2>
+                                
+                                <div className="review-section">
+                                    <h3>Personal Information</h3>
+                                    <div className="review-item">
+                                        <span className="review-label">Name:</span>
+                                        <span className="review-value">{formData.firstName} {formData.lastName}</span>
+                                    </div>
+                                    <div className="review-item">
+                                        <span className="review-label">Email:</span>
+                                        <span className="review-value">{formData.email}</span>
+                                    </div>
+                                    <div className="review-item">
+                                        <span className="review-label">Phone:</span>
+                                        <span className="review-value">{formData.phone}</span>
+                                    </div>
+                                </div>
+
+                                <div className="review-section">
+                                    <h3>Address Information</h3>
+                                    <div className="review-item">
+                                        <span className="review-label">Street:</span>
+                                        <span className="review-value">{formData.street}</span>
+                                    </div>
+                                    <div className="review-item">
+                                        <span className="review-label">City:</span>
+                                        <span className="review-value">{formData.city}</span>
+                                    </div>
+                                    <div className="review-item">
+                                        <span className="review-label">State:</span>
+                                        <span className="review-value">{formData.state}</span>
+                                    </div>
+                                    <div className="review-item">
+                                        <span className="review-label">ZIP Code:</span>
+                                        <span className="review-value">{formData.zipCode}</span>
+                                    </div>
+                                    <div className="review-item">
+                                        <span className="review-label">Country:</span>
+                                        <span className="review-value">{formData.country}</span>
+                                    </div>
+                                </div>
+
+                                <div className="review-section">
+                                    <h3>Additional Information</h3>
+                                    <div className="review-item">
+                                        <span className="review-label">Occupation:</span>
+                                        <span className="review-value">{formData.occupation}</span>
+                                    </div>
+                                    {formData.company && (
+                                        <div className="review-item">
+                                            <span className="review-label">Company:</span>
+                                            <span className="review-value">{formData.company}</span>
+                                        </div>
+                                    )}
+                                    {formData.interests && (
+                                        <div className="review-item">
+                                            <span className="review-label">Interests:</span>
+                                            <span className="review-value">{formData.interests}</span>
+                                        </div>
+                                    )}
+                                    {formData.comments && (
+                                        <div className="review-item">
+                                            <span className="review-label">Comments:</span>
+                                            <span className="review-value">{formData.comments}</span>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Navigation Buttons */}
+                        <div className="button-group">
+                            <button
+                                className="btn-prev"
+                                onClick={handlePrev}
+                                disabled={currentStep === 1}
+                            >
+                                Previous
+                            </button>
+                            
+                            {currentStep < totalSteps ? (
+                                <button className="btn-next" onClick={handleNext}>
+                                    Next
+                                </button>
+                            ) : (
+                                <button className="btn-submit" onClick={handleSubmit}>
+                                    Submit
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<MultiStepForm />, document.getElementById('root'));
+    </script>
+</body>
+</html>
